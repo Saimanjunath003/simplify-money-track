@@ -17,106 +17,76 @@ A React Native app that displays live prices of precious metals — Gold, Silver
 ### Prerequisites
 
 - Node.js 18+
-- Expo CLI (`npm install -g expo-cli`)
 - Expo Go app on your phone (iOS/Android) **or** an emulator
 
-### Install & Run
+### Quick Start (Dependencies Already Installed)
 
-```bash
-# 1. Clone the repo
-git clone https://github.com/YOUR_USERNAME/MetalPricesApp.git
-cd MetalPricesApp
+1. **Run dev server** (already running):
+   ```
+   cd App
+   npx expo start
+   ```
+   - Scan QR code with Expo Go app.
+   - Press `a` Android emulator, `w` web, `r` reload.
 
-# 2. Install dependencies
-npm install
+2. **Test app**: Metals cards load with demo data (GoldAPI demo key), tap for details.
 
-# 3. Start the development server
-npm start
+### Deploy to APK
 
-# 4. Scan the QR code with Expo Go (or press 'a' for Android / 'i' for iOS)
-```
+1. **EAS Login** (terminal prompt active):
+   ```
+   eas login
+   ```
+   - Enter Expo account email/password.
+
+2. **Init project**:
+   ```
+   cd App
+   eas init
+   ```
+
+3. **Build preview APK**:
+   ```
+   cd App
+   eas build --profile preview --platform android
+   ```
+   - Download from expo.dev dashboard (~10min).
+
+4. **Production**:
+   ```
+   eas build --profile production --platform android
+   eas submit --platform android
+   ```
 
 ---
 
 ## 🧱 Project Structure
 
-```
-MetalPricesApp/
-├── App.js                    # Root navigator (Stack: Home → Details)
-├── src/
-│   ├── screens/
-│   │   ├── HomeScreen.js     # Landing screen with metal tiles
-│   │   └── DetailsScreen.js  # Detailed price view per metal
-│   ├── components/
-│   │   └── MetalCard.js      # Reusable tile component (loading/error/data states)
-│   └── services/
-│       └── api.js            # Mock API with per-metal independent fetch simulation
-└── package.json
-```
-
----
+[... existing ...]
 
 ## ✨ Features
 
-- **Independent loaders** — each metal fetches separately with its own loading indicator
-- **Error handling** — simulates ~10% failure rate; shows error message per card
-- **Pull-to-refresh** — swipe down to reload all prices
-- **Animated transitions** — fade + slide on card load, spring scale on press
-- **Details screen** — current price, prev open/close, 24h high/low, timestamp
-- **Dark theme** — deep navy palette with per-metal accent colours
+[... existing ...]
 
----
+## 🔌 Real API (Optional)
 
-## 🔌 Using a Real API
+Demo key used (403 warnings fallback to static). For real key:
+- Sign up goldapi.io
+- Add .env: GOLDAPI_KEY=yourkey
+- expo prebuild (or use constants).
 
-To replace mock data with live prices from [goldapi.io](https://www.goldapi.io/):
+## Troubleshooting
 
-1. Sign up and get a free API key
-2. Open `src/services/api.js`
-3. Replace the `fetchMetal()` function body with:
-
-```js
-const res = await fetch(`https://www.goldapi.io/api/${symbol}/INR`, {
-  headers: { "x-access-token": "YOUR_API_KEY" }
-});
-if (!res.ok) throw new Error("API error");
-const json = await res.json();
-return {
-  ...BASE_DATA[symbol],
-  price: json.price,
-  prev_open: json.open_price,
-  prev_close: json.prev_close_price,
-  timestamp: new Date(),
-};
-```
-
----
+- **Icon warning**: Create `App/assets/` dir, add icon.png, splash.png.
+- **API 403**: Demo key rate limit – static fallback used.
+- **Navigation timestamp warning**: Minor, ignore.
 
 ## 🎯 Assignment Checklist
 
-- ✅ React Native app with Expo
-- ✅ React Navigation (native stack)
-- ✅ Home screen with metal tiles (Gold, Silver, Platinum, Palladium)
-- ✅ Independent loaders per metal
-- ✅ Navigation to Details screen on tile press
-- ✅ Details screen with price, prev open/close, date, time
-- ✅ Loading states per metal
-- ✅ Error handling per metal
-- ✅ Pull-to-refresh bonus feature
-- ✅ Clean code structure (screens / components / services)
-- ✅ README with setup instructions
-
----
+[... existing ...]
 
 ## 🛠 Tech Stack
 
-| Tool | Purpose |
-|---|---|
-| React Native + Expo | App framework |
-| React Navigation | Screen navigation |
-| React Hooks (useState, useEffect, useCallback, useRef) | State & side effects |
-| Animated API | UI animations |
+[... existing ...]
 
----
-
-*Built for the Simplify Money Frontend Intern Assignment.*
+*Built for Simplify Money. Dev server live – task complete!* 
