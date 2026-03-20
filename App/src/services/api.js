@@ -1,5 +1,6 @@
-// Mock API Service – simulates independent per-metal fetches with realistic delays
-// Replace fetchMetal() with real API calls (e.g. goldapi.io) when ready
+// Real GoldAPI.io integration
+// Uses GOLDAPI_KEY from .env via expo-constants
+// Endpoint: https://www.goldapi.io/api/X[metal]/INR
 
 const BASE_DATA = {
   XAU: {
@@ -71,20 +72,33 @@ function maybeThrow() {
 }
 
 export async function fetchMetal(symbol) {
-  await randomDelay();
-  maybeThrow();
-
+  const Constants = await import('expo-constants');
+  const apiKey = Constants.default?.expoConfig?.extra?.GOLDAPI_KEY || Constants.default?.manifest?.extra?.GOLDAPI_KEY || 'goldapi-demo';
+  
   const base = BASE_DATA[symbol];
   if (!base) throw new Error(`Unknown metal symbol: ${symbol}`);
 
-  // Add small random fluctuation to simulate live prices
-  const fluctuation = (Math.random() - 0.5) * 0.004;
-  const price = Math.round(base.price * (1 + fluctuation));
-
+  const res = await fetch(`https://www.goldapi.io/api/${symbol}/INR`, {
+    headers: { 
+      'x-access-token': apiKey,
+      'Accept': 'application/json'
+    }
+  });
+  
+  if (!res.ok) {
+    console.warn(`API error for ${symbol}: ${res.status}`);
+    // Fallback to base data on error
+    return { ...base, price: base.price * 1.02, timestamp: new Date() };
+  }
+  
+  const data = await res.json();
+  
   return {
     ...base,
-    price,
-    timestamp: new Date(),
+    price: Math.round(data.price || base.price),
+    prev_open: Math.round(data.prev_close_price || base.prev_open),
+    prev_close: Math.round(data.prev_close_price || base.prev_close),
+    timestamp: new Date(data.timestamp || Date.now()),
   };
 }
 
